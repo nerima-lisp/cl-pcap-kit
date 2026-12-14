@@ -1,0 +1,5 @@
+#+TITLE: cl-pcap-kit
+
+cl-pcap-kit provides libpcap capture and packet injection to Common Lisp through CFFI.
+
+See [[file:getting-started.org][Getting Started]] for the development environment and [[file:reference/api.org][API]] for capture and injection operations.

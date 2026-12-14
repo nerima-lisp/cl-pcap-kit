@@ -4,9 +4,15 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
-    cl-nix-forge = {
-      url = "github:nerima-lisp/cl-nix-forge/v0.5.0";
+    orgsite = {
+      url = "github:nerima-lisp/orgsite/v0.1.0";
       inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    cl-nix-forge = {
+      url = "github:nerima-lisp/cl-nix-forge/v0.8.0";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.orgsite.follows = "orgsite";
     };
 
     cl-cffi-kit = {
@@ -15,7 +21,7 @@
     };
 
     cl-weave = {
-      url = "github:nerima-lisp/cl-weave/v1.4.0";
+      url = "github:nerima-lisp/cl-weave/v1.7.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -30,6 +36,7 @@
       self,
       nixpkgs,
       cl-nix-forge,
+      orgsite,
       cl-cffi-kit,
       cl-weave,
       treefmt-nix,
@@ -47,6 +54,10 @@
       asd = ./cl-pcap-kit.asd;
       root = ./.;
       sourceInclude = [ ./tests/fixtures/minimal.pcap ];
+      docs = {
+        root = ./docs;
+        inherit orgsite;
+      };
 
       meta = {
         description = "Passive libpcap capture for Common Lisp";
@@ -73,17 +84,43 @@
         nativeLibraries = [ ctx.pkgs.libpcap ];
       };
 
-      overrideOutputs = ctx: {
-        devShells.default = ctx.generated.devShells.default.overrideAttrs (old: {
-          shellHook = (old.shellHook or "") + ''
-            if [ -z "''${CL_PCAP_KIT_LIBRARY:-}" ]; then
+      overrideOutputs =
+        ctx:
+        let
+          test = ctx.pkgs.writeShellApplication {
+            name = "cl-pcap-kit-test-with-libpcap";
+            runtimeInputs = [
+              ctx.pkgs.pkg-config
+              ctx.pkgs.stdenv.cc
+            ];
+            text = ''
+              export PKG_CONFIG_PATH="${ctx.pkgs.lib.getDev ctx.pkgs.libpcap}/lib/pkgconfig"
               export CL_PCAP_KIT_LIBRARY="${ctx.pkgs.libpcap}/lib/${
                 if ctx.pkgs.stdenv.hostPlatform.isDarwin then "libpcap.dylib" else "libpcap.so"
               }"
-            fi
-          '';
-        });
-      };
+              exec ${ctx.generated.apps.test.program} "$@"
+            '';
+          };
+        in
+        {
+          apps.test = {
+            type = "app";
+            program = "${test}/bin/cl-pcap-kit-test-with-libpcap";
+          };
+          apps.default = {
+            type = "app";
+            program = "${test}/bin/cl-pcap-kit-test-with-libpcap";
+          };
+          devShells.default = ctx.generated.devShells.default.overrideAttrs (old: {
+            shellHook = (old.shellHook or "") + ''
+              if [ -z "''${CL_PCAP_KIT_LIBRARY:-}" ]; then
+                export CL_PCAP_KIT_LIBRARY="${ctx.pkgs.libpcap}/lib/${
+                  if ctx.pkgs.stdenv.hostPlatform.isDarwin then "libpcap.dylib" else "libpcap.so"
+                }"
+              fi
+            '';
+          });
+        };
 
       treefmt.evalModule = treefmt-nix.lib.evalModule;
     };

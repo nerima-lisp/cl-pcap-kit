@@ -16,8 +16,7 @@
      (:file "types")
      (:file "capture")
      (:file "inject"))))
-  :in-order-to
-  ((asdf:test-op (asdf:test-op "cl-pcap-kit/test"))))
+  :in-order-to ((asdf:test-op (asdf:test-op "cl-pcap-kit/test"))))
 
 (asdf:defsystem "cl-pcap-kit/test"
   :depends-on ("cl-pcap-kit" "cl-weave")

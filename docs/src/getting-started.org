@@ -1,0 +1,5 @@
+#+TITLE: Getting Started
+
+Run =nix develop= to enter the development shell, then run =nix flake check=. The default check uses an offline capture fixture and requires no capture device or elevated privileges.
+
+The development shell sets =CL_PCAP_KIT_LIBRARY= to the libpcap shared library. Outside that shell, arrange for libpcap to be available to the process loader. See [[file:reference/api.org][API]] for capture and injection operations.
