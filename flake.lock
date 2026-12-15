@@ -71,6 +71,7 @@
       "original": {
         "owner": "nerima-lisp",
         "repo": "cl-cffi-kit",
+        "rev": "211446dcb2134df9d438d92e88cc77af541d203d",
         "type": "github"
       }
     },

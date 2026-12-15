@@ -16,7 +16,7 @@
     };
 
     cl-cffi-kit = {
-      url = "github:nerima-lisp/cl-cffi-kit";
+      url = "github:nerima-lisp/cl-cffi-kit/211446dcb2134df9d438d92e88cc77af541d203d";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
