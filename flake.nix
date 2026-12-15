@@ -81,7 +81,7 @@
       packageArgs = ctx: {
         buildInputs = [ ctx.pkgs.libpcap ];
         nativeBuildInputs = [ ctx.pkgs.pkg-config ];
-        nativeLibraries = [ ctx.pkgs.libpcap ];
+        nativeLibraries = [ ctx.pkgs.libpcap.lib ];
       };
 
       overrideOutputs =
@@ -95,7 +95,7 @@
             ];
             text = ''
               export PKG_CONFIG_PATH="${ctx.pkgs.lib.getDev ctx.pkgs.libpcap}/lib/pkgconfig"
-              export CL_PCAP_KIT_LIBRARY="${ctx.pkgs.libpcap}/lib/${
+              export CL_PCAP_KIT_LIBRARY="${ctx.pkgs.libpcap.lib}/lib/${
                 if ctx.pkgs.stdenv.hostPlatform.isDarwin then "libpcap.dylib" else "libpcap.so"
               }"
               exec ${ctx.generated.apps.test.program} "$@"
@@ -114,7 +114,7 @@
           devShells.default = ctx.generated.devShells.default.overrideAttrs (old: {
             shellHook = (old.shellHook or "") + ''
               if [ -z "''${CL_PCAP_KIT_LIBRARY:-}" ]; then
-                export CL_PCAP_KIT_LIBRARY="${ctx.pkgs.libpcap}/lib/${
+                export CL_PCAP_KIT_LIBRARY="${ctx.pkgs.libpcap.lib}/lib/${
                   if ctx.pkgs.stdenv.hostPlatform.isDarwin then "libpcap.dylib" else "libpcap.so"
                 }"
               fi
